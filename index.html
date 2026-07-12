@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avanza — Terapia Ocupacional Infantil</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap');
+
+  :root{
+    /* Marca */
+    --ink:#1F2523;            /* texto principal */
+    --muted:#6C7370;          /* texto secundario */
+    --faint:#9AA19D;
+    --paper:#F6F4EF;          /* fondo general */
+    --card:#FFFFFF;
+    --line:#E6E2D8;           /* bordes hairline */
+    --brand:#14544A;          /* teal profundo: cromo, énfasis */
+    --brand-ink:#0E3B34;
+    --brand-soft:#E7F0ED;
+    --sidebar:#14342F;        /* panel lateral */
+    --sidebar-ink:#D8E4E0;
+    /* Datos (validados) */
+    --data:#128A6E;           /* marcas de datos */
+    --accent:#C97A3D;         /* acento cálido */
+    --accent-soft:#F7EDE2;
+    /* Estado */
+    --good:#2E7D5B;  --good-bg:#E4F1EA;
+    --warn:#9A6510;  --warn-bg:#F8EED9;
+    --bad:#B3402A;   --bad-bg:#F9E8E3;
+    --neutral-bg:#EDEBE4;
+    --radius:12px;
+    --font-display:'Fraunces',Georgia,serif;
+    --font-body:'Public Sans',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.5;min-height:100vh}
+  h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em}
+  button{cursor:pointer;font-family:inherit;font-size:inherit}
+  input,select,textarea{font-family:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(20,84,74,.10)}
+  label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin:14px 0 5px;text-transform:uppercase;letter-spacing:.04em}
+  .ic{width:16px;height:16px;flex:none;vertical-align:-3px}
+  .ic-lg{width:20px;height:20px}
+
+  /* ============ Acceso ============ */
+  #login{display:none;min-height:100vh;align-items:stretch}
+  #login.open{display:flex}
+  .l-brand{flex:1;background:var(--sidebar);color:#F2F1EA;display:flex;flex-direction:column;justify-content:space-between;padding:48px 52px}
+  .l-brand .mark{display:flex;align-items:center;gap:12px}
+  .l-brand .mark svg{width:34px;height:34px}
+  .l-brand .mark b{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:.01em}
+  .l-brand h1{font-size:clamp(28px,3.4vw,42px);line-height:1.15;max-width:420px;font-weight:500}
+  .l-brand h1 em{font-style:italic;color:#E8B583}
+  .l-brand .foot{font-size:12.5px;color:#9FB4AE;line-height:1.7;max-width:400px}
+  .l-panel{width:min(460px,100%);background:var(--card);display:flex;flex-direction:column;justify-content:center;padding:48px 44px;border-left:1px solid var(--line)}
+  .l-panel h2{font-size:21px;margin-bottom:4px}
+  .l-panel .sub{color:var(--muted);font-size:13.5px;margin-bottom:26px}
+  .role-btn{display:flex;align-items:center;gap:14px;width:100%;padding:16px;margin-top:12px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;text-align:left;transition:border-color .15s, background .15s}
+  .role-btn:hover{border-color:var(--brand);background:var(--brand-soft)}
+  .role-btn .r-ic{width:40px;height:40px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+  .role-btn b{display:block;font-size:14.5px}
+  .role-btn span{font-size:12.5px;color:var(--muted)}
+  .demo-note{margin-top:26px;font-size:11.5px;color:var(--faint);line-height:1.6}
+  @media(max-width:820px){
+    #login.open{flex-direction:column}
+    .l-brand{padding:34px 28px;gap:26px}
+    .l-panel{width:100%;border-left:none;border-top:1px solid var(--line);padding:32px 24px}
+  }
+
+  /* ============ Estructura de la app ============ */
+  #app{display:none;min-height:100vh}
+  #app.open{display:grid;grid-template-columns:232px 1fr}
+  aside{background:var(--sidebar);color:var(--sidebar-ink);display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100vh}
+  aside .mark{display:flex;align-items:center;gap:10px;padding:0 10px 20px;border-bottom:1px solid rgba(255,255,255,.10);margin-bottom:16px}
+  aside .mark svg{width:26px;height:26px}
+  aside .mark b{font-family:var(--font-display);font-size:17px;font-weight:700;color:#F2F1EA}
+  aside nav{display:flex;flex-direction:column;gap:2px;flex:1}
+  aside nav button{display:flex;align-items:center;gap:11px;border:none;background:none;color:var(--sidebar-ink);padding:10px 12px;border-radius:9px;font-size:13.5px;font-weight:500;text-align:left;width:100%}
+  aside nav button:hover{background:rgba(255,255,255,.07)}
+  aside nav button.active{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+  aside .who{padding:12px 12px 4px;border-top:1px solid rgba(255,255,255,.10);font-size:12px;color:#9FB4AE;line-height:1.5}
+  aside .who b{color:#F2F1EA;display:block;font-size:13px}
+  aside .logout{margin:8px 10px 0;border:1px solid rgba(255,255,255,.22);background:none;color:var(--sidebar-ink);padding:8px;border-radius:8px;font-size:12.5px}
+  aside .logout:hover{background:rgba(255,255,255,.08)}
+
+  .content{padding:30px 34px 70px;max-width:1060px;width:100%}
+  .page-head{margin-bottom:22px}
+  .page-head h2{font-size:24px}
+  .page-head p{color:var(--muted);font-size:13.5px;margin-top:3px}
+
+  @media(max-width:820px){
+    #app.open{grid-template-columns:1fr}
+    aside{flex-direction:row;align-items:center;height:auto;position:sticky;top:0;z-index:50;padding:10px 12px;gap:8px;overflow-x:auto}
+    aside .mark{border:none;padding:0 6px;margin:0}
+    aside .mark b{display:none}
+    aside nav{flex-direction:row;flex:1}
+    aside nav button{padding:8px 11px;white-space:nowrap;font-size:12.5px}
+    aside nav button .ic{display:none}
+    aside .who{display:none}
+    aside .logout{margin:0;white-space:nowrap}
+    .content{padding:20px 16px 60px}
+  }
+
+  /* ============ Componentes ============ */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .card h3{font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+  .card h3 .ic{color:var(--brand)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .kpi .k-label{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .kpi b{display:block;font-family:var(--font-display);font-size:30px;font-weight:600;margin-top:4px;line-height:1.1}
+  .kpi .k-sub{font-size:12px;color:var(--muted);margin-top:3px}
+  .kpi .k-sub .up{color:var(--good);font-weight:600}
+  .kpi .k-sub .warned{color:var(--warn);font-weight:600}
+
+  .item{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid #F0EEE7;flex-wrap:wrap}
+  .item:last-child{border-bottom:none}
+  .item .dot-ic{width:34px;height:34px;border-radius:9px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+  .item .body{flex:1;min-width:180px}
+  .item .body b{font-size:14px}
+  .item .body p{font-size:12.5px;color:var(--muted);margin-top:1px}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;letter-spacing:.02em}
+  .b-good{background:var(--good-bg);color:var(--good)}
+  .b-warn{background:var(--warn-bg);color:var(--warn)}
+  .b-bad{background:var(--bad-bg);color:var(--bad)}
+  .b-neutral{background:var(--neutral-bg);color:var(--muted)}
+  .b-brand{background:var(--brand-soft);color:var(--brand)}
+  .b-accent{background:var(--accent-soft);color:#8F5624}
+
+  .btn{display:inline-flex;align-items:center;gap:7px;background:var(--brand);color:#fff;border:none;padding:10px 16px;border-radius:9px;font-size:13.5px;font-weight:600}
+  .btn:hover{background:var(--brand-ink)}
+  .btn-o{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .btn-o:hover{background:var(--brand-soft)}
+  .btn-ghost{background:none;border:1px solid var(--line);color:var(--muted)}
+  .btn-ghost:hover{border-color:var(--faint);color:var(--ink)}
+  .btn-sm{padding:6px 11px;font-size:12.5px;border-radius:7px}
+  .btn-accent{background:var(--accent)} .btn-accent:hover{background:#A9622C}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:6px 13px;border-radius:20px;font-size:12.5px;font-weight:600}
+  .tabs button.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  .msg-card{border:1px solid var(--line);border-left:3px solid var(--accent);background:#FDFBF7;padding:14px 16px;border-radius:0 10px 10px 0;margin-top:10px}
+  .msg-card p{font-size:13.5px;line-height:1.6}
+  .msg-card .meta{font-size:11.5px;color:var(--muted);margin-top:8px}
+
+  .q-item{padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;background:#fff}
+  .q-item .q-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px}
+  .q-item .q-text{font-size:14px;font-weight:600;line-height:1.45}
+  .q-answer{background:var(--brand-soft);border-radius:9px;padding:12px 14px;margin-top:10px;font-size:13px;line-height:1.55}
+  .q-answer b{color:var(--brand-ink)}
+  .ia-box{background:#FBF7F1;border:1px dashed var(--accent);border-radius:9px;padding:12px 14px;margin-top:10px;font-size:13px;line-height:1.55}
+  .ia-label{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#8F5624;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+
+  .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.55}
+  .empty{text-align:center;color:var(--faint);font-size:13px;padding:26px 10px}
+  .search{position:relative;margin-bottom:14px}
+  .search input{padding-left:36px}
+  .search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint)}
+
+  /* Progreso de objetivos */
+  .obj{margin-bottom:14px}
+  .obj .o-head{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
+  .obj .o-head b{font-weight:600}
+  .obj .o-head span{color:var(--muted);font-variant-numeric:tabular-nums}
+  .track{height:8px;background:var(--neutral-bg);border-radius:6px;overflow:hidden}
+  .track i{display:block;height:100%;background:var(--data);border-radius:6px 4px 4px 6px}
+
+  /* Gráfica de barras — sesiones por semana */
+  .chart{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:18px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;position:relative}
+  .bar i{display:block;width:100%;max-width:34px;background:var(--data);border-radius:4px 4px 0 0;min-height:3px;transition:opacity .15s}
+  .bar.cur i{background:var(--brand)}
+  .bar em{font-style:normal;font-size:10.5px;color:var(--faint);white-space:nowrap}
+  .bar .val{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--brand-ink);opacity:0;pointer-events:none;font-variant-numeric:tabular-nums}
+  .bar:hover i{opacity:.75}
+  .bar:hover .val,.bar.cur .val{opacity:1}
+  .chart-base{border-top:1px solid var(--line);margin-top:2px}
+  .chart-cap{font-size:11.5px;color:var(--muted);margin-top:8px}
+
+  .wa-preview{background:#F3F7F1;border:1px solid #D8E4D4;border-radius:10px;padding:14px;font-size:13px;line-height:1.6;margin-top:10px;white-space:pre-wrap}
+
+  .note{padding:11px 0;border-bottom:1px solid #F0EEE7;font-size:13px}
+  .note:last-child{border-bottom:none}
+  .note .n-meta{font-size:11.5px;color:var(--muted);margin-bottom:2px}
+
+  .back{display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:var(--brand);font-weight:600;font-size:13px;padding:0;margin-bottom:14px}
+
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(20,37,33,.45);z-index:100;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:26px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;border:1px solid var(--line)}
+  .modal h3{font-size:18px;margin-bottom:4px}
+  .modal .close-row{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:9px;font-size:13px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ============ ACCESO ============ -->
+<div id="login" class="open">
+  <div class="l-brand">
+    <div class="mark" id="markL"></div>
+    <h1>Acompañamiento continuo para la <em>terapia ocupacional</em> infantil.</h1>
+    <div class="foot">Recordatorios de citas, mensajes de motivación y un canal directo de preguntas entre la terapeuta y las familias. Prototipo demostrativo — los datos se guardan solo en este dispositivo.</div>
+  </div>
+  <div class="l-panel">
+    <h2>Ingresar al demo</h2>
+    <div class="sub">Selecciona el perfil con el que quieres explorar la aplicación.</div>
+    <button class="role-btn" onclick="enter('t')">
+      <span class="r-ic" data-ic="steth"></span>
+      <span><b>Alexandra — Terapeuta</b><span>Agenda, pacientes, mensajes y preguntas</span></span>
+    </button>
+    <button class="role-btn" onclick="enter('p')">
+      <span class="r-ic" data-ic="family"></span>
+      <span><b>Padre, madre o cuidador</b><span>Citas, avances, motivación y preguntas</span></span>
+    </button>
+    <div class="demo-note">En la versión de producción cada familia ingresa con su propio usuario y solo ve la información de su hijo o hija. Las sugerencias de asistencia inteligente de este demo son simuladas.</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <aside>
+    <div class="mark" id="markS"></div>
+    <nav id="nav"></nav>
+    <div class="who" id="whoami"></div>
+    <button class="logout" onclick="logout()">Cerrar sesión</button>
+  </aside>
+  <div class="content" id="main"></div>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= ICONOGRAFÍA (SVG inline) ================= */
+const ICONS = {
+  logo:'<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="4" y="20" width="6" height="8" rx="1.5" fill="#C97A3D"/><rect x="13" y="13" width="6" height="15" rx="1.5" fill="#3E8E7B"/><rect x="22" y="5" width="6" height="23" rx="1.5" fill="#E8E5DC"/></svg>',
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.4 3.3-5.5 6.5-5.5s5.8 2.1 6.5 5.5"/><circle cx="17.5" cy="9.5" r="2.6"/><path d="M16 14.7c2.7.2 4.9 2 5.5 5"/>',
+  heart:'<path d="M12 20.5s-7.5-4.7-9.3-9.2C1.4 8 3.4 4.9 6.6 4.9c2 0 3.6 1.1 5.4 3.2 1.8-2.1 3.4-3.2 5.4-3.2 3.2 0 5.2 3.1 3.9 6.4-1.8 4.5-9.3 9.2-9.3 9.2Z"/>',
+  quest:'<circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.3.8c0 1.8-2.7 2.2-2.7 3.7"/><circle cx="12" cy="17" r=".4" fill="currentColor"/>',
+  check:'<path d="m4.5 12.5 5 5 10-11"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/>',
+  phone:'<path d="M6 3h4l1.5 5-2.4 1.7a12.5 12.5 0 0 0 5.2 5.2L16 12.5l5 1.5v4a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 6.2 2 2 0 0 1 6 3Z"/>',
+  spark:'<path d="M12 3.5 13.8 9 19 10.5l-5.2 1.9L12 18l-1.8-5.6L5 10.5 10.2 9 12 3.5Z"/><path d="M18.5 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z"/>',
+  send:'<path d="M21 3 3 10.5l7 2.5 2.5 7L21 3Z"/><path d="m10 13 5-5"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/>',
+  trash:'<path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2m3 0v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+  note:'<path d="M6 3h9l4 4v14H6V3Z"/><path d="M15 3v4h4M9.5 12h5M9.5 16h5"/>',
+  back:'<path d="m14 6-6 6 6 6"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+  steth:'<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3.5a4.5 4.5 0 0 0 9 0V14"/><circle cx="19" cy="11.5" r="2.2"/>',
+  family:'<circle cx="8" cy="7" r="3"/><circle cx="16.5" cy="8.5" r="2.4"/><path d="M2.5 20c.5-3.8 2.7-6 5.5-6s5 2.2 5.5 6M13.8 15.6c1.9.5 3.3 2 3.7 4.4"/>',
+  whats:'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/><path d="M8.8 8.7c.4-.9 1-.9 1.4-.1l.5 1c.2.4 0 .8-.3 1.1-.3.3-.3.6 0 1.1a6 6 0 0 0 2.3 2.2c.4.2.8.2 1-.1.4-.4.8-.5 1.2-.2l1 .7c.7.5.6 1-.2 1.5-2.8 1.7-8.2-3.5-6.9-7.2Z"/>'
+};
+function icon(name,cls){
+  if(name==='logo') return ICONS.logo;
+  return `<svg class="ic ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||''}</svg>`;
+}
+
+/* ================= DATOS ================= */
+const CONDICIONES = ["Autismo (TEA)","TDAH","Síndrome de Down","Parálisis cerebral","Retraso del desarrollo","Discapacidad motora","Otra"];
+
+function hoyStr(){return new Date().toISOString().slice(0,10)}
+function sumarDias(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function fmtFecha(s){const d=new Date(s+"T12:00:00");return d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})}
+function fmtFechaLarga(s){const d=new Date(s+"T12:00:00");return d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})}
+
+function buildSeed(){
+  const seed = {
+    pacientes:[
+      {id:1,nombre:"Samuel Torres",edad:6,condicion:"Autismo (TEA)",cuidador:"Mariana Torres",tel:"300 123 4567",
+        objetivos:[{id:1,texto:"Motricidad fina: ensartado y pinza",progreso:65},{id:2,texto:"Tolerancia a estímulos auditivos",progreso:40}],
+        notas:[{fecha:sumarDias(-7),texto:"Ensartó 5 cuentas seguidas sin frustración. Se sugiere continuar 10 min diarios en casa con el material entregado."},
+               {fecha:sumarDias(-14),texto:"Sesión de integración sensorial: buena respuesta al cepillado profundo. Persiste hipersensibilidad auditiva."}]},
+      {id:2,nombre:"Valentina Ríos",edad:8,condicion:"TDAH",cuidador:"Carlos Ríos",tel:"311 987 6543",
+        objetivos:[{id:1,texto:"Atención sostenida en tarea (15 min)",progreso:55},{id:2,texto:"Rutina de organización escolar",progreso:70}],
+        notas:[{fecha:sumarDias(-6),texto:"Completó la rutina visual 4 de 5 días. La familia reporta menos conflicto en las mañanas."}]},
+      {id:3,nombre:"Emiliano Gómez",edad:5,condicion:"Síndrome de Down",cuidador:"Lucía Gómez",tel:"320 555 8899",
+        objetivos:[{id:1,texto:"Vestido independiente (tren superior)",progreso:45},{id:2,texto:"Uso funcional de cubiertos",progreso:80}],
+        notas:[{fecha:sumarDias(-5),texto:"Logra abotonar botones grandes con apoyo verbal mínimo. Iniciar práctica con cierres."}]}
+    ],
+    citas:[
+      {id:1,pacienteId:1,fecha:hoyStr(),hora:"09:00",tipo:"Integración sensorial",estado:"confirmada"},
+      {id:2,pacienteId:2,fecha:hoyStr(),hora:"11:00",tipo:"Terapia de atención",estado:"pendiente"},
+      {id:3,pacienteId:3,fecha:sumarDias(1),hora:"10:00",tipo:"Actividades de la vida diaria",estado:"pendiente"},
+      {id:4,pacienteId:1,fecha:sumarDias(3),hora:"09:00",tipo:"Integración sensorial",estado:"pendiente"},
+      {id:5,pacienteId:2,fecha:sumarDias(4),hora:"15:00",tipo:"Terapia de atención",estado:"pendiente"}
+    ],
+    preguntas:[
+      {id:1,pacienteId:1,texto:"Samuel se tapa los oídos cuando hay mucho ruido en casa. ¿Qué podemos hacer para ayudarlo?",fecha:sumarDias(-1),respuesta:"",estado:"pendiente"},
+      {id:2,pacienteId:2,texto:"¿Cuánto tiempo de pantallas es recomendable para Valentina entre semana?",fecha:sumarDias(-2),
+        respuesta:"Lo ideal es máximo una hora diaria entre semana, con pausas activas. Antes de las tareas conviene evitar pantallas para que llegue con la atención disponible. En la próxima sesión les comparto una rutina visual para acordar los tiempos sin conflicto.",estado:"respondida"}
+    ],
+    motivacion:[
+      {id:1,pacienteId:1,texto:"Familia Torres: Samuel logró esta semana ensartar cinco cuentas seguidas sin frustrarse. Cada pequeño logro es un gran paso. Sigan practicando diez minutos al día con el material que les entregué; van muy bien.",fecha:sumarDias(-1)},
+      {id:2,pacienteId:2,texto:"Carlos: los avances de Valentina no siempre se ven de un día para otro, pero el cerebro aprende cada vez que ella completa una rutina. Esta semana lo hizo cuatro de cinco días. Sigan así.",fecha:sumarDias(-2)}
+    ],
+    nextId:100
+  };
+  // Historial de sesiones realizadas (últimas 8 semanas) para métricas y gráfica
+  const patron=[4,5,3,6,5,7,6,5];       // sesiones por semana, de la más antigua a la anterior
+  let cid=50;
+  patron.forEach((n,w)=>{
+    const iniSemana=-(8-w)*7;           // desplazamiento en días
+    for(let s=0;s<n;s++){
+      seed.citas.push({id:cid++,pacienteId:(s%3)+1,fecha:sumarDias(iniSemana+(s*7/n|0)),
+        hora:["08:00","09:00","10:00","11:00","15:00","16:00","17:00"][s%7],
+        tipo:["Integración sensorial","Terapia de atención","Actividades de la vida diaria"][s%3],estado:"realizada"});
+    }
+  });
+  return seed;
+}
+
+let DB;
+const DB_KEY='avanzaDB_v3';
+function load(){
+  try{DB=JSON.parse(localStorage.getItem(DB_KEY))||null}catch(e){DB=null}
+  if(!DB) DB=buildSeed();
+  save();
+}
+function save(){localStorage.setItem(DB_KEY,JSON.stringify(DB))}
+function nid(){return DB.nextId++}
+function pac(id){return DB.pacientes.find(p=>p.id===id)||{nombre:"(sin paciente)",cuidador:"—",objetivos:[],notas:[]}}
+function nombreCorto(p){return p.nombre.split(' ')[0]}
+
+/* ================= ESTADO UI ================= */
+let rol=null, vista='inicio', pacienteActivo=null, pacienteDetalle=null, filtroAgenda='proximas';
+
+function enter(r){
+  rol=r;
+  if(r==='p'){ pickPaciente(); return; }
+  startApp();
+}
+function pickPaciente(){
+  openModal(`<h3>Selecciona tu familia</h3>
+    <p class="hint">En la versión de producción cada familia entra con su propio usuario y solo ve la información de su hijo o hija. En este demo eliges una para explorar.</p>
+    ${DB.pacientes.map(p=>`<button class="role-btn" onclick="setPaciente(${p.id})"><span class="r-ic">${icon('family','ic-lg')}</span><span><b>${esc(p.nombre)}</b><span>Cuidador: ${esc(p.cuidador)}</span></span></button>`).join('')}
+    <div class="close-row"><button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancelar</button></div>`);
+}
+function setPaciente(id){pacienteActivo=id;closeModal();startApp()}
+function startApp(){
+  document.getElementById('login').classList.remove('open');
+  document.getElementById('app').classList.add('open');
+  document.getElementById('whoami').innerHTML = rol==='t'
+    ? '<b>Alexandra</b>Terapeuta ocupacional'
+    : `<b>${esc(pac(pacienteActivo).cuidador)}</b>Familia de ${esc(nombreCorto(pac(pacienteActivo)))}`;
+  vista = rol==='t' ? 'inicio' : 'pInicio';
+  pacienteDetalle=null;
+  render();
+}
+function logout(){rol=null;pacienteActivo=null;pacienteDetalle=null;
+  document.getElementById('app').classList.remove('open');
+  document.getElementById('login').classList.add('open')}
+
+/* ================= NAVEGACIÓN ================= */
+const NAV_T=[['inicio','home','Inicio'],['agenda','cal','Agenda'],['pacientes','users','Pacientes'],['motivacion','heart','Motivación'],['preguntas','quest','Preguntas']];
+const NAV_P=[['pInicio','home','Inicio'],['pCitas','cal','Mis citas'],['pMotiv','heart','Motivación'],['pPreg','quest','Preguntar']];
+
+function render(){
+  document.getElementById('markL').innerHTML = icon('logo')+'<b>Avanza</b>';
+  document.getElementById('markS').innerHTML = icon('logo')+'<b>Avanza</b>';
+  const nav = rol==='t'?NAV_T:NAV_P;
+  const vistaNav = vista==='pacienteDet' ? 'pacientes' : vista;
+  document.getElementById('nav').innerHTML = nav.map(([v,ic,l])=>`<button class="${vistaNav===v?'active':''}" onclick="go('${v}')">${icon(ic)}${l}</button>`).join('');
+  document.getElementById('main').innerHTML = VIEWS[vista]();
+}
+function go(v){vista=v;pacienteDetalle=null;render();window.scrollTo(0,0)}
+function verPaciente(id){pacienteDetalle=id;vista='pacienteDet';render();window.scrollTo(0,0)}
+
+/* ================= UTILIDADES UI ================= */
+function openModal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modalBg').classList.add('open')}
+function closeModal(){document.getElementById('modalBg').classList.remove('open')}
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal()});
+let toastT;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+
+/* ================= MÉTRICAS ================= */
+function semanasSesiones(){
+  // Devuelve [{label, n}] de las últimas 8 semanas (lunes a domingo aprox. por bloques de 7 días)
+  const out=[];
+  for(let w=7;w>=0;w--){
+    const ini=sumarDias(-(w+1)*7+1), fin=sumarDias(-w*7);
+    const n=DB.citas.filter(c=>c.estado==='realizada'&&c.fecha>=ini&&c.fecha<=fin).length;
+    const d=new Date(ini+"T12:00:00");
+    out.push({label:d.toLocaleDateString('es-CO',{day:'numeric',month:'short'}),n});
+  }
+  return out;
+}
+function tasaAsistencia(){
+  const desde=sumarDias(-30), hoy=hoyStr();
+  const pasadas=DB.citas.filter(c=>c.fecha>=desde&&c.fecha<hoy);
+  if(!pasadas.length) return null;
+  const hechas=pasadas.filter(c=>c.estado==='realizada').length;
+  return Math.round(hechas/pasadas.length*100);
+}
+function tasaConfirmacion(){
+  const futuras=DB.citas.filter(c=>c.fecha>=hoyStr()&&c.estado!=='realizada');
+  if(!futuras.length) return null;
+  return Math.round(futuras.filter(c=>c.estado==='confirmada').length/futuras.length*100);
+}
+
+/* ================= ASISTENTE (SIMULADO) ================= */
+/* En la versión de producción estas sugerencias las genera un modelo de IA con el
+   contexto del paciente. En este demo se simulan con plantillas locales. */
+const IA_MOTIV = {
+  "Autismo (TEA)":[
+    "cada rutina que {n} completa fortalece su seguridad. Celebren los pequeños pasos: anticiparle los cambios del día con imágenes le dará calma y confianza. Van por muy buen camino.",
+    "el mundo sensorial de {n} es intenso, y ustedes son su lugar seguro. Esta semana intenten diez minutos diarios de juego con texturas que disfrute. La constancia amorosa se convierte en progreso."
+  ],
+  "TDAH":[
+    "el movimiento de {n} no es mala conducta: es su forma de regular la energía. Las pausas activas cortas antes de las tareas ayudan mucho. Esta semana enfóquense en celebrar cada tarea terminada.",
+    "los avances de {n} se construyen con rutinas claras y refuerzos positivos inmediatos. Un logro pequeño reconocido a tiempo vale más que mil correcciones."
+  ],
+  "default":[
+    "cada ejercicio que practican en casa multiplica lo que trabajamos en sesión. {n} tiene un gran equipo: ustedes. Constancia, paciencia y celebración de cada logro.",
+    "esta semana el reto es la constancia: diez minutos diarios de la actividad que les dejé. {n} avanza a su propio ritmo, y ese ritmo es el correcto."
+  ]
+};
+function iaMensaje(p){
+  const pool = IA_MOTIV[p.condicion]||IA_MOTIV['default'];
+  const t = pool[Math.floor(Math.random()*pool.length)];
+  return `Hola, ${p.cuidador.split(' ')[0]}: recuerden que ${t.replace(/{n}/g,nombreCorto(p))}`;
+}
+function iaRespuesta(preg){
+  const p = pac(preg.pacienteId);
+  const n = nombreCorto(p);
+  const base = {
+    "Autismo (TEA)":`Gracias por contarme. Lo que describen es frecuente en niños con TEA y suele estar relacionado con hipersensibilidad sensorial. Algunas ideas para probar en casa: anticiparle las situaciones ruidosas, ofrecerle un espacio tranquilo al que pueda ir y, si el ruido es inevitable, usar protectores auditivos suaves. Observen en qué momentos ocurre con más frecuencia y lo revisamos juntos en la próxima sesión de ${n}.`,
+    "TDAH":`Muy buena pregunta. En el caso de ${n}, lo más útil es estructurar: rutinas visuales, tiempos cortos con pausas activas y refuerzo positivo inmediato. Prueben esta semana y me cuentan cómo les va; en la próxima sesión lo ajustamos según lo que observen.`,
+    "default":`Gracias por su pregunta sobre ${n}. En general, recomiendo mantener la rutina que trabajamos en sesión y observar en qué momentos aparece la situación que describen. Anoten qué pasa antes y después, y lo revisamos en detalle en la próxima cita.`
+  };
+  return base[p.condicion]||base['default'];
+}
+function iaRecordatorio(cita){
+  const p = pac(cita.pacienteId);
+  return `Hola, ${p.cuidador.split(' ')[0]}:\n\nLe recordamos la cita de terapia ocupacional de *${nombreCorto(p)}*:\n\nFecha: ${fmtFechaLarga(cita.fecha)}\nHora: ${cita.hora}\nTipo: ${cita.tipo}\n\nLa continuidad del proceso es clave para su progreso. Si necesita reprogramar, avísenos con anticipación.\n\nAlexandra — Terapia Ocupacional`;
+}
+
+/* ================= VISTAS ================= */
+const VIEWS = {
+
+/* ---------- TERAPEUTA ---------- */
+inicio(){
+  const hoy=hoyStr();
+  const citasHoy=DB.citas.filter(c=>c.fecha===hoy&&c.estado!=='realizada').sort((a,b)=>a.hora.localeCompare(b.hora));
+  const pregPend=DB.preguntas.filter(q=>q.estado==='pendiente');
+  const proximas=DB.citas.filter(c=>c.fecha>hoy&&c.estado!=='realizada').sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)).slice(0,3);
+  const asis=tasaAsistencia(), conf=tasaConfirmacion();
+  const semanas=semanasSesiones(); const maxS=Math.max(...semanas.map(s=>s.n),1);
+  return `
+  <div class="page-head"><h2>Buen día, Alexandra</h2><p>${fmtFechaLarga(hoy)} — resumen de tu consulta.</p></div>
+  <div class="kpis">
+    <div class="kpi"><span class="k-label">Citas hoy</span><b>${citasHoy.length}</b><div class="k-sub">${citasHoy.filter(c=>c.estado==='confirmada').length} confirmadas</div></div>
+    <div class="kpi"><span class="k-label">Asistencia 30 días</span><b>${asis===null?'—':asis+'%'}</b><div class="k-sub">${asis===null?'sin datos':asis>=80?'<span class="up">buen ritmo</span>':'<span class="warned">reforzar recordatorios</span>'}</div></div>
+    <div class="kpi"><span class="k-label">Preguntas pendientes</span><b>${pregPend.length}</b><div class="k-sub">${pregPend.length?'<span class="warned">requieren respuesta</span>':'al día'}</div></div>
+    <div class="kpi"><span class="k-label">Pacientes activos</span><b>${DB.pacientes.length}</b><div class="k-sub">confirmación citas: ${conf===null?'—':conf+'%'}</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>${icon('cal')}Agenda de hoy</h3>
+      ${citasHoy.length? citasHoy.map(c=>citaItem(c)).join('') : '<div class="empty">No hay citas programadas para hoy</div>'}
+      <div class="row"><button class="btn btn-o btn-sm" onclick="go('agenda')">Ver agenda completa</button></div>
+    </div>
+    <div class="card"><h3>${icon('chart')}Sesiones realizadas por semana</h3>
+      <div class="chart" role="img" aria-label="Sesiones realizadas en las últimas 8 semanas: ${semanas.map(s=>s.n).join(', ')}">
+        ${semanas.map((s,i)=>`<div class="bar ${i===semanas.length-1?'cur':''}" title="Semana del ${s.label}: ${s.n} sesiones"><span class="val">${s.n}</span><i style="height:${Math.round(s.n/maxS*100)}%"></i><em>${s.label}</em></div>`).join('')}
+      </div>
+      <div class="chart-base"></div>
+      <div class="chart-cap">Últimas 8 semanas — la más reciente en color oscuro. Pasa el cursor para ver el valor.</div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>${icon('quest')}Preguntas pendientes</h3>
+      ${pregPend.length? pregPend.slice(0,3).map(q=>`<div class="item"><span class="dot-ic">${icon('quest')}</span><div class="body"><b>${esc(pac(q.pacienteId).cuidador)}</b><p>${esc(q.texto).slice(0,95)}…</p></div></div>`).join('') : '<div class="empty">Todas las preguntas están respondidas</div>'}
+      <div class="row"><button class="btn btn-o btn-sm" onclick="go('preguntas')">Ir a la caja de preguntas</button></div>
+    </div>
+    <div class="card"><h3>${icon('clock')}Próximas citas</h3>
+      ${proximas.length? proximas.map(c=>`<div class="item"><span class="dot-ic">${icon('cal')}</span><div class="body"><b>${esc(pac(c.pacienteId).nombre)}</b><p>${fmtFecha(c.fecha)} · ${c.hora} · ${esc(c.tipo)}</p></div>${badgeCita(c)}</div>`).join('') : '<div class="empty">Sin citas próximas</div>'}
+    </div>
+  </div>`;
+},
+
+agenda(){
+  const hoy=hoyStr();
+  const filtros=[['proximas','Próximas'],['pendientes','Por confirmar'],['realizadas','Realizadas'],['todas','Todas']];
+  let lista=[...DB.citas];
+  if(filtroAgenda==='proximas') lista=lista.filter(c=>c.fecha>=hoy&&c.estado!=='realizada');
+  if(filtroAgenda==='pendientes') lista=lista.filter(c=>c.fecha>=hoy&&c.estado==='pendiente');
+  if(filtroAgenda==='realizadas') lista=lista.filter(c=>c.estado==='realizada');
+  lista.sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+  if(filtroAgenda==='realizadas') lista.reverse();
+  // Agrupar por fecha
+  const grupos={};
+  lista.forEach(c=>{(grupos[c.fecha]=grupos[c.fecha]||[]).push(c)});
+  const fechas=Object.keys(grupos);
+  return `
+  <div class="page-head"><h2>Agenda</h2><p>Gestiona las citas y sus recordatorios de continuidad.</p></div>
+  <div class="tabs">${filtros.map(([k,l])=>`<button class="${filtroAgenda===k?'active':''}" onclick="setFiltroAgenda('${k}')">${l}</button>`).join('')}</div>
+  <div class="card">
+    ${fechas.length? fechas.map(f=>`
+      <p style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 2px">${f===hoy?'Hoy — ':''}${fmtFecha(f)}</p>
+      ${grupos[f].map(c=>citaItem(c,true)).join('')}`).join('') : '<div class="empty">No hay citas en esta vista</div>'}
+    <div class="row"><button class="btn" onclick="formCita()">${icon('plus')}Nueva cita</button></div>
+    <p class="hint">En la versión comercial los recordatorios se envían automáticamente por WhatsApp 24 horas y 2 horas antes de cada cita. En el demo puedes previsualizar y copiar el mensaje.</p>
+  </div>`;
+},
+
+pacientes(){
+  const q=(window._busqPac||'').toLowerCase();
+  const lista=DB.pacientes.filter(p=>!q||p.nombre.toLowerCase().includes(q)||p.cuidador.toLowerCase().includes(q)||p.condicion.toLowerCase().includes(q));
+  return `
+  <div class="page-head"><h2>Pacientes</h2><p>Historia, objetivos terapéuticos y notas de evolución.</p></div>
+  <div class="search">${icon('search')}<input placeholder="Buscar por nombre, cuidador o condición" value="${esc(window._busqPac||'')}" oninput="buscarPac(this.value)"></div>
+  <div class="card">
+    ${lista.length? lista.map(p=>{
+      const prog=p.objetivos.length? Math.round(p.objetivos.reduce((a,o)=>a+o.progreso,0)/p.objetivos.length):0;
+      return `<div class="item">
+        <span class="dot-ic">${icon('users')}</span>
+        <div class="body"><b>${esc(p.nombre)} (${p.edad} años)</b>
+          <p>${esc(p.condicion)} · Cuidador: ${esc(p.cuidador)} · Tel. ${esc(p.tel)}</p>
+        </div>
+        <span class="badge b-brand">avance ${prog}%</span>
+        <button class="btn btn-o btn-sm" onclick="verPaciente(${p.id})">Abrir ficha</button>
+      </div>`}).join('') : '<div class="empty">Sin resultados para esa búsqueda</div>'}
+    <div class="row"><button class="btn" onclick="formPaciente()">${icon('plus')}Nuevo paciente</button></div>
+  </div>`;
+},
+
+pacienteDet(){
+  const p=pac(pacienteDetalle);
+  const citasP=DB.citas.filter(c=>c.pacienteId===p.id).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  const futuras=citasP.filter(c=>c.fecha>=hoyStr()&&c.estado!=='realizada').reverse();
+  const hechas=citasP.filter(c=>c.estado==='realizada').length;
+  const pregP=DB.preguntas.filter(q=>q.pacienteId===p.id).sort((a,b)=>b.id-a.id).slice(0,3);
+  return `
+  <button class="back" onclick="go('pacientes')">${icon('back')}Volver a pacientes</button>
+  <div class="page-head"><h2>${esc(p.nombre)}</h2><p>${p.edad} años · ${esc(p.condicion)} · Cuidador: ${esc(p.cuidador)} · Tel. ${esc(p.tel)}</p></div>
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi"><span class="k-label">Sesiones realizadas</span><b>${hechas}</b><div class="k-sub">histórico registrado</div></div>
+    <div class="kpi"><span class="k-label">Próximas citas</span><b>${futuras.length}</b><div class="k-sub">${futuras[0]?fmtFecha(futuras[0].fecha)+' · '+futuras[0].hora:'sin programar'}</div></div>
+    <div class="kpi"><span class="k-label">Avance promedio</span><b>${p.objetivos.length?Math.round(p.objetivos.reduce((a,o)=>a+o.progreso,0)/p.objetivos.length):0}%</b><div class="k-sub">${p.objetivos.length} objetivo(s) activo(s)</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>${icon('target')}Objetivos terapéuticos</h3>
+      ${p.objetivos.length? p.objetivos.map(o=>`
+        <div class="obj">
+          <div class="o-head"><b>${esc(o.texto)}</b><span>${o.progreso}%</span></div>
+          <div class="track"><i style="width:${o.progreso}%"></i></div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn btn-ghost btn-sm" onclick="ajustarObj(${p.id},${o.id},-5)">− 5%</button>
+            <button class="btn btn-ghost btn-sm" onclick="ajustarObj(${p.id},${o.id},5)">+ 5%</button>
+          </div>
+        </div>`).join('') : '<div class="empty">Sin objetivos registrados</div>'}
+      <div class="row"><button class="btn btn-o btn-sm" onclick="formObjetivo(${p.id})">${icon('plus')}Agregar objetivo</button></div>
+    </div>
+    <div class="card"><h3>${icon('note')}Notas de evolución</h3>
+      ${p.notas.length? [...p.notas].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(n=>`
+        <div class="note"><div class="n-meta">${fmtFecha(n.fecha)}</div>${esc(n.texto)}</div>`).join('') : '<div class="empty">Aún no hay notas</div>'}
+      <div class="row"><button class="btn btn-o btn-sm" onclick="formNota(${p.id})">${icon('plus')}Nueva nota</button></div>
+    </div>
+  </div>
+  <div class="card"><h3>${icon('quest')}Últimas preguntas de la familia</h3>
+    ${pregP.length? pregP.map(q=>`<div class="item"><span class="dot-ic">${icon('quest')}</span><div class="body"><b>${esc(q.texto).slice(0,110)}</b><p>${fmtFecha(q.fecha)}</p></div><span class="badge ${q.estado==='respondida'?'b-good':'b-warn'}">${q.estado}</span></div>`).join('') : '<div class="empty">La familia aún no ha enviado preguntas</div>'}
+  </div>`;
+},
+
+motivacion(){
+  return `
+  <div class="page-head"><h2>Mensajes de motivación</h2><p>Acompaña a las familias entre sesión y sesión.</p></div>
+  <div class="card"><h3>${icon('heart')}Redactar mensaje</h3>
+    <label>Paciente / familia</label>
+    <select id="mPac">${DB.pacientes.map(p=>`<option value="${p.id}">${esc(p.nombre)} — ${esc(p.cuidador)}</option>`).join('')}</select>
+    <label>Mensaje</label>
+    <textarea id="mTxt" rows="4" placeholder="Escribe un mensaje de ánimo para la familia"></textarea>
+    <div class="row">
+      <button class="btn btn-accent" onclick="genMotiv()">${icon('spark')}Sugerir borrador</button>
+      <button class="btn" onclick="enviarMotiv()">${icon('send')}Enviar mensaje</button>
+    </div>
+    <p class="hint">La sugerencia se adapta a la condición y objetivos del niño; tú siempre revisas y editas antes de enviar. En este demo la sugerencia es simulada con plantillas locales.</p>
+  </div>
+  <div class="card"><h3>${icon('send')}Mensajes enviados</h3>
+    ${DB.motivacion.length? [...DB.motivacion].reverse().map(m=>`
+      <div class="msg-card"><p>${esc(m.texto)}</p>
+        <div class="meta">Para: ${esc(pac(m.pacienteId).cuidador)} (${esc(pac(m.pacienteId).nombre)}) · ${fmtFecha(m.fecha)}</div>
+      </div>`).join('') : '<div class="empty">Aún no has enviado mensajes</div>'}
+  </div>`;
+},
+
+preguntas(){
+  const pend=DB.preguntas.filter(q=>q.estado==='pendiente');
+  const resp=DB.preguntas.filter(q=>q.estado==='respondida');
+  return `
+  <div class="page-head"><h2>Caja de preguntas</h2><p>Dudas de las familias, con apoyo de borradores sugeridos.</p></div>
+  <div class="card"><h3>${icon('quest')}Pendientes <span class="badge b-warn">${pend.length}</span></h3>
+    ${pend.length? pend.map(q=>qItem(q)).join('') : '<div class="empty">No hay preguntas pendientes</div>'}
+  </div>
+  <div class="card"><h3>${icon('check')}Respondidas</h3>
+    ${resp.length? resp.map(q=>qItem(q)).join('') : '<div class="empty">Aún no hay preguntas respondidas</div>'}
+  </div>`;
+},
+
+/* ---------- FAMILIA ---------- */
+pInicio(){
+  const p=pac(pacienteActivo);
+  const prox=DB.citas.filter(c=>c.pacienteId===pacienteActivo&&c.fecha>=hoyStr()&&c.estado!=='realizada').sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora))[0];
+  const ultimoMsg=[...DB.motivacion].reverse().find(m=>m.pacienteId===pacienteActivo);
+  const misPreg=DB.preguntas.filter(q=>q.pacienteId===pacienteActivo&&q.estado==='respondida').length;
+  return `
+  <div class="page-head"><h2>Hola, ${esc(p.cuidador.split(' ')[0])}</h2><p>Acompañamos el proceso de ${esc(nombreCorto(p))}. Aquí está lo más importante de hoy.</p></div>
+  ${prox?`
+  <div class="card"><h3>${icon('cal')}Próxima cita</h3>
+    <div class="item"><span class="dot-ic">${icon('clock')}</span>
+      <div class="body"><b>${fmtFechaLarga(prox.fecha)} · ${prox.hora}</b><p>${esc(prox.tipo)}</p></div>
+      ${badgeCita(prox)}
+    </div>
+    ${prox.estado!=='confirmada'?`<div class="row"><button class="btn btn-sm" onclick="confirmarCita(${prox.id})">${icon('check')}Confirmar asistencia</button></div>`:''}
+    <p class="hint">La continuidad de la terapia es clave para el progreso de ${esc(nombreCorto(p))}.</p>
+  </div>`:`<div class="card"><h3>${icon('cal')}Próxima cita</h3><div class="empty">No tienes citas programadas. Alexandra te contactará pronto.</div></div>`}
+  <div class="grid2">
+    <div class="card"><h3>${icon('target')}Avances de ${esc(nombreCorto(p))}</h3>
+      ${p.objetivos.length? p.objetivos.map(o=>`
+        <div class="obj">
+          <div class="o-head"><b>${esc(o.texto)}</b><span>${o.progreso}%</span></div>
+          <div class="track"><i style="width:${o.progreso}%"></i></div>
+        </div>`).join('') : '<div class="empty">Alexandra registrará aquí los objetivos del proceso</div>'}
+      <p class="hint">Estos avances los actualiza Alexandra después de cada sesión.</p>
+    </div>
+    <div>
+      ${ultimoMsg?`
+      <div class="card"><h3>${icon('heart')}Mensaje de Alexandra</h3>
+        <div class="msg-card"><p>${esc(ultimoMsg.texto)}</p><div class="meta">${fmtFecha(ultimoMsg.fecha)}</div></div>
+      </div>`:''}
+      <div class="card"><h3>${icon('quest')}¿Tienes dudas?</h3>
+        <p style="font-size:13px;color:var(--muted)">Escríbele a Alexandra cualquier pregunta sobre el proceso de ${esc(nombreCorto(p))}. ${misPreg?`Ya te ha respondido ${misPreg} pregunta(s).`:''}</p>
+        <div class="row"><button class="btn" onclick="go('pPreg')">Hacer una pregunta</button></div>
+      </div>
+    </div>
+  </div>`;
+},
+
+pCitas(){
+  const mias=DB.citas.filter(c=>c.pacienteId===pacienteActivo).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  const futuras=mias.filter(c=>c.fecha>=hoyStr()&&c.estado!=='realizada').reverse();
+  const pasadas=mias.filter(c=>c.estado==='realizada'||c.fecha<hoyStr()).slice(0,6);
+  return `
+  <div class="page-head"><h2>Citas de ${esc(nombreCorto(pac(pacienteActivo)))}</h2><p>Próximas sesiones e historial reciente.</p></div>
+  <div class="card"><h3>${icon('cal')}Próximas</h3>
+    ${futuras.length? futuras.map(c=>`
+      <div class="item"><span class="dot-ic">${icon('clock')}</span>
+        <div class="body"><b>${fmtFecha(c.fecha)} · ${c.hora}</b><p>${esc(c.tipo)}</p></div>
+        ${badgeCita(c)}
+        ${c.estado!=='confirmada'?`<button class="btn btn-sm" onclick="confirmarCita(${c.id})">${icon('check')}Confirmar</button>`:''}
+      </div>`).join('') : '<div class="empty">No hay citas próximas</div>'}
+    <p class="hint">Recibirás un recordatorio por WhatsApp un día antes de cada cita.</p>
+  </div>
+  <div class="card"><h3>${icon('check')}Historial reciente</h3>
+    ${pasadas.length? pasadas.map(c=>`
+      <div class="item"><span class="dot-ic">${icon('check')}</span>
+        <div class="body"><b>${fmtFecha(c.fecha)} · ${c.hora}</b><p>${esc(c.tipo)}</p></div>
+        <span class="badge b-neutral">realizada</span>
+      </div>`).join('') : '<div class="empty">Aún no hay sesiones registradas</div>'}
+  </div>`;
+},
+
+pMotiv(){
+  const msgs=[...DB.motivacion].reverse().filter(m=>m.pacienteId===pacienteActivo);
+  return `
+  <div class="page-head"><h2>Motivación</h2><p>Mensajes de Alexandra para acompañarlos entre sesiones.</p></div>
+  <div class="card"><h3>${icon('heart')}Mensajes recibidos</h3>
+    ${msgs.length? msgs.map(m=>`<div class="msg-card"><p>${esc(m.texto)}</p><div class="meta">${fmtFecha(m.fecha)} · Alexandra</div></div>`).join('') : '<div class="empty">Aún no hay mensajes; pronto llegará el primero.</div>'}
+  </div>`;
+},
+
+pPreg(){
+  const mias=DB.preguntas.filter(q=>q.pacienteId===pacienteActivo).sort((a,b)=>b.id-a.id);
+  return `
+  <div class="page-head"><h2>Pregúntale a Alexandra</h2><p>Un canal directo para resolver dudas del proceso.</p></div>
+  <div class="card"><h3>${icon('quest')}Nueva pregunta</h3>
+    <label>Tu pregunta sobre ${esc(nombreCorto(pac(pacienteActivo)))}</label>
+    <textarea id="pregTxt" rows="3" placeholder="Ej.: ¿Cómo puedo ayudarlo con las rutinas de la mañana?"></textarea>
+    <div class="row"><button class="btn" onclick="enviarPregunta()">${icon('send')}Enviar pregunta</button></div>
+    <p class="hint">Alexandra responde normalmente en 1 a 2 días hábiles. Si es una urgencia médica, contacta a tu servicio de salud.</p>
+  </div>
+  <div class="card"><h3>${icon('note')}Mis preguntas</h3>
+    ${mias.length? mias.map(q=>`
+      <div class="q-item">
+        <div class="q-head"><span class="q-text">${esc(q.texto)}</span>
+          <span class="badge ${q.estado==='respondida'?'b-good':'b-warn'}">${q.estado}</span></div>
+        ${q.respuesta?`<div class="q-answer"><b>Alexandra:</b> ${esc(q.respuesta)}</div>`:'<p class="hint">Esperando respuesta</p>'}
+      </div>`).join('') : '<div class="empty">Aún no has hecho preguntas</div>'}
+  </div>`;
+}
+};
+
+/* ================= COMPONENTES ================= */
+function badgeCita(c){
+  if(c.estado==='realizada') return '<span class="badge b-neutral">realizada</span>';
+  if(c.estado==='confirmada') return `<span class="badge b-good">${icon('check')}confirmada</span>`;
+  return '<span class="badge b-warn">por confirmar</span>';
+}
+function citaItem(c,full){
+  const p=pac(c.pacienteId);
+  const pasada=c.estado==='realizada';
+  return `<div class="item"><span class="dot-ic">${icon(pasada?'check':'cal')}</span>
+    <div class="body"><b>${esc(p.nombre)}</b><p>${fmtFecha(c.fecha)} · ${c.hora} · ${esc(c.tipo)} · Tel. ${esc(p.tel)}</p></div>
+    ${badgeCita(c)}
+    ${full&&!pasada?`<button class="btn btn-o btn-sm" onclick="verRecordatorio(${c.id})">${icon('whats')}Recordatorio</button>
+    <button class="btn btn-ghost btn-sm" onclick="marcarRealizada(${c.id})" title="Marcar como realizada">${icon('check')}</button>
+    <button class="btn btn-ghost btn-sm" style="color:var(--bad)" onclick="delCita(${c.id})" title="Eliminar cita">${icon('trash')}</button>`:''}
+  </div>`;
+}
+function qItem(q){
+  const p=pac(q.pacienteId);
+  return `<div class="q-item">
+    <div class="q-head"><span class="q-text">${esc(q.texto)}</span>
+      <span class="badge ${q.estado==='respondida'?'b-good':'b-warn'}">${q.estado}</span></div>
+    <p class="hint" style="margin-top:2px">De: ${esc(p.cuidador)} (${esc(p.nombre)} · ${esc(p.condicion)}) · ${fmtFecha(q.fecha)}</p>
+    ${q.respuesta&&q.estado==='respondida'?`<div class="q-answer">${esc(q.respuesta)}</div>`:''}
+    ${q.estado==='pendiente'?`
+      <div id="ia-${q.id}"></div>
+      <label>Tu respuesta</label>
+      <textarea id="resp-${q.id}" rows="3">${esc(q.respuesta)}</textarea>
+      <div class="row">
+        <button class="btn btn-accent btn-sm" onclick="sugerirIA(${q.id})">${icon('spark')}Sugerir borrador</button>
+        <button class="btn btn-sm" onclick="responder(${q.id})">${icon('send')}Enviar respuesta</button>
+      </div>`:''}
+  </div>`;
+}
+
+/* ================= ACCIONES ================= */
+function setFiltroAgenda(f){filtroAgenda=f;render()}
+function buscarPac(v){window._busqPac=v;render();
+  const inp=document.querySelector('.search input');if(inp){inp.focus();inp.setSelectionRange(v.length,v.length)}}
+
+function formCita(){
+  openModal(`<h3>Nueva cita</h3>
+    <label>Paciente</label><select id="cPac">${DB.pacientes.map(p=>`<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</select>
+    <label>Fecha</label><input type="date" id="cFecha" value="${sumarDias(1)}">
+    <label>Hora</label><input type="time" id="cHora" value="09:00">
+    <label>Tipo de terapia</label><input id="cTipo" placeholder="Ej.: Integración sensorial">
+    <div class="close-row"><button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" onclick="saveCita()">Guardar</button></div>`);
+}
+function saveCita(){
+  const c={id:nid(),pacienteId:+document.getElementById('cPac').value,fecha:document.getElementById('cFecha').value,
+    hora:document.getElementById('cHora').value,tipo:document.getElementById('cTipo').value||'Terapia ocupacional',estado:'pendiente'};
+  if(!c.fecha){toast('Selecciona una fecha');return}
+  DB.citas.push(c);save();closeModal();render();toast('Cita creada');
+}
+function delCita(id){DB.citas=DB.citas.filter(c=>c.id!==id);save();render();toast('Cita eliminada')}
+function confirmarCita(id){const c=DB.citas.find(x=>x.id===id);if(c)c.estado='confirmada';save();render();toast('Asistencia confirmada')}
+function marcarRealizada(id){const c=DB.citas.find(x=>x.id===id);if(c)c.estado='realizada';save();render();toast('Sesión marcada como realizada')}
+function verRecordatorio(id){
+  const c=DB.citas.find(x=>x.id===id);
+  openModal(`<h3>Recordatorio para WhatsApp</h3>
+    <p class="hint">Vista previa del mensaje. En la versión comercial se envía automáticamente 24 h y 2 h antes.</p>
+    <div class="wa-preview">${esc(iaRecordatorio(c))}</div>
+    <div class="close-row"><button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
+    <button class="btn" onclick="copiarRec(${id})">${icon('copy')}Copiar mensaje</button></div>`);
+}
+function copiarRec(id){
+  const c=DB.citas.find(x=>x.id===id);
+  navigator.clipboard?.writeText(iaRecordatorio(c)).then(()=>toast('Mensaje copiado al portapapeles')).catch(()=>toast('No se pudo copiar'));
+}
+
+function formPaciente(){
+  openModal(`<h3>Nuevo paciente</h3>
+    <label>Nombre del niño o niña</label><input id="pNom">
+    <label>Edad</label><input type="number" id="pEdad" min="0" max="18" value="6">
+    <label>Condición</label><select id="pCond">${CONDICIONES.map(c=>`<option>${c}</option>`).join('')}</select>
+    <label>Nombre del cuidador</label><input id="pCui">
+    <label>Teléfono / WhatsApp</label><input id="pTel">
+    <label>Objetivo terapéutico inicial</label><input id="pObj">
+    <div class="close-row"><button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" onclick="savePaciente()">Guardar</button></div>`);
+}
+function savePaciente(){
+  const nom=document.getElementById('pNom').value.trim();
+  if(!nom){toast('Escribe el nombre');return}
+  const obj=document.getElementById('pObj').value.trim();
+  DB.pacientes.push({id:nid(),nombre:nom,edad:+document.getElementById('pEdad').value||0,
+    condicion:document.getElementById('pCond').value,cuidador:document.getElementById('pCui').value||'—',
+    tel:document.getElementById('pTel').value||'—',
+    objetivos:obj?[{id:1,texto:obj,progreso:0}]:[],notas:[]});
+  save();closeModal();render();toast('Paciente registrado');
+}
+
+function formObjetivo(pid){
+  openModal(`<h3>Nuevo objetivo terapéutico</h3>
+    <label>Descripción del objetivo</label><input id="oTxt" placeholder="Ej.: Uso funcional de tijeras">
+    <div class="close-row"><button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" onclick="saveObjetivo(${pid})">Guardar</button></div>`);
+}
+function saveObjetivo(pid){
+  const t=document.getElementById('oTxt').value.trim();
+  if(!t){toast('Describe el objetivo');return}
+  const p=pac(pid);
+  p.objetivos.push({id:(Math.max(0,...p.objetivos.map(o=>o.id))+1),texto:t,progreso:0});
+  save();closeModal();render();toast('Objetivo agregado');
+}
+function ajustarObj(pid,oid,delta){
+  const o=pac(pid).objetivos.find(x=>x.id===oid);
+  if(!o)return;
+  o.progreso=Math.min(100,Math.max(0,o.progreso+delta));
+  save();render();
+}
+function formNota(pid){
+  openModal(`<h3>Nueva nota de evolución</h3>
+    <label>Observaciones de la sesión</label><textarea id="nTxt" rows="4" placeholder="Qué se trabajó, cómo respondió, recomendaciones para casa"></textarea>
+    <div class="close-row"><button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" onclick="saveNota(${pid})">Guardar</button></div>`);
+}
+function saveNota(pid){
+  const t=document.getElementById('nTxt').value.trim();
+  if(!t){toast('Escribe la nota');return}
+  pac(pid).notas.push({fecha:hoyStr(),texto:t});
+  save();closeModal();render();toast('Nota registrada');
+}
+
+function genMotiv(){
+  const p=pac(+document.getElementById('mPac').value);
+  document.getElementById('mTxt').value=iaMensaje(p);
+  toast('Borrador generado — revísalo y edítalo antes de enviar');
+}
+function enviarMotiv(){
+  const txt=document.getElementById('mTxt').value.trim();
+  if(!txt){toast('Escribe o genera un mensaje');return}
+  DB.motivacion.push({id:nid(),pacienteId:+document.getElementById('mPac').value,texto:txt,fecha:hoyStr()});
+  save();render();toast('Mensaje enviado a la familia');
+}
+
+function sugerirIA(qid){
+  const q=DB.preguntas.find(x=>x.id===qid);
+  const sug=iaRespuesta(q);
+  document.getElementById('ia-'+qid).innerHTML=`<div class="ia-box"><span class="ia-label">${icon('spark')}Borrador sugerido — revisa y edita antes de enviar</span>${esc(sug)}
+    <div class="row"><button class="btn btn-o btn-sm" onclick="usarSug(${qid})">Usar este borrador</button></div></div>`;
+  document.getElementById('ia-'+qid).dataset.sug=sug;
+}
+function usarSug(qid){
+  document.getElementById('resp-'+qid).value=document.getElementById('ia-'+qid).dataset.sug;
+  toast('Borrador copiado al campo de respuesta');
+}
+function responder(qid){
+  const txt=document.getElementById('resp-'+qid).value.trim();
+  if(!txt){toast('Escribe una respuesta');return}
+  const q=DB.preguntas.find(x=>x.id===qid);
+  q.respuesta=txt;q.estado='respondida';save();render();toast('Respuesta enviada');
+}
+
+function enviarPregunta(){
+  const txt=document.getElementById('pregTxt').value.trim();
+  if(!txt){toast('Escribe tu pregunta');return}
+  DB.preguntas.push({id:nid(),pacienteId:pacienteActivo,texto:txt,fecha:hoyStr(),respuesta:'',estado:'pendiente'});
+  save();render();toast('Pregunta enviada a Alexandra');
+}
+
+/* ================= INIT ================= */
+load();
+document.getElementById('markL').innerHTML = icon('logo')+'<b>Avanza</b>';
+</script>
+</body>
+</html>
